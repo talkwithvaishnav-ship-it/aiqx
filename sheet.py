@@ -9,10 +9,10 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive"
 ]
 
-# Railway: use GOOGLE_CREDENTIALS environment variable.
-# Local fallback: google/credentials.json
+# GOOGLE CREDENTIALS
 if "GOOGLE_CREDENTIALS" in os.environ:
     credentials = json.loads(os.environ["GOOGLE_CREDENTIALS"])
+
     creds = Credentials.from_service_account_info(
         credentials,
         scopes=SCOPES
@@ -25,6 +25,7 @@ else:
 
 client = gspread.authorize(creds)
 
+# GOOGLE SHEET
 SHEET_ID = os.getenv(
     "GOOGLE_SHEET_ID",
     "16iCjst2Fib5w4e1SmfB_Lfm9nAx2Wz45w2q-NCfoh4Q"
@@ -33,22 +34,24 @@ SHEET_ID = os.getenv(
 print("Google Sheet ID:", SHEET_ID)
 
 spreadsheet = client.open_by_key(SHEET_ID)
+
 print("✅ Google Sheet connected successfully")
 print("📄 Sheet:", spreadsheet.title)
 
 sheet = spreadsheet.sheet1
-print("📑 Worksheet:", sheet.title)
 
-
+# LICENSE KEY
 def generate_license():
     while True:
         key = str(random.randint(10000000, 99999999))
+
         try:
             sheet.find(key)
         except gspread.exceptions.CellNotFound:
             return key
 
 
+# ACTIVE CHECK
 def is_active(trader_id):
     trader_id = str(trader_id).strip()
 
@@ -68,66 +71,54 @@ def is_active(trader_id):
     return False
 
 
+# SAVE LICENSE
 def save_license(trader_id, country, deposit, plan):
+
     trader_id = str(trader_id).strip()
     plan = str(plan).strip()
 
-    print("========================================")
+    print("====================================")
     print("📝 SAVING LICENSE")
-    print("🆔 Trader ID:", trader_id)
-    print("👑 Plan:", plan)
-    print("🌍 Country:", country)
-    print("💰 Deposit:", deposit)
-    print("========================================")
+    print("Trader ID:", trader_id)
+    print("Country:", country)
+    print("Deposit:", deposit)
+    print("Plan:", plan)
+    print("====================================")
 
-    if not trader_id:
-        raise ValueError("Trader ID is empty")
+    # Read column A
+    column_a = sheet.col_values(1)
 
-    # Prevent duplicate active entries.
-    if is_active(trader_id):
-        print("⚠️ Trader ID already ACTIVE in Google Sheet:", trader_id)
-        return trader_id
+    # Header is row 1
+    next_row = len(column_a) + 1
 
-    row = [
-        trader_id,
-        plan,
-        "Active",
-        "",
-        ""
-    ]
+    print("📍 Writing to row:", next_row)
 
-    print("➡️ Appending row:", row)
-
-    result = sheet.append_row(
-        row,
+    # Exact A:E update
+    sheet.update(
+        f"A{next_row}:E{next_row}",
+        [[
+            trader_id,
+            plan,
+            "Active",
+            "",
+            ""
+        ]],
         value_input_option="USER_ENTERED"
     )
 
-    print("📌 Google Sheets append response:", result)
+    print("✅ DATA WRITTEN TO GOOGLE SHEET")
 
-    # Verify that the ID was actually written.
-    values = sheet.get_all_values()
+    # Read back and verify
+    check = sheet.get(f"A{next_row}:E{next_row}")
 
-    found = False
-    for sheet_row in values[1:]:
-        if len(sheet_row) >= 3:
-            saved_id = str(sheet_row[0]).strip()
-            status = str(sheet_row[2]).strip().lower()
+    print("🔍 SHEET READ-BACK:")
+    print(check)
 
-            if saved_id == trader_id and status == "active":
-                found = True
-                print("✅ VERIFIED: Trader ID is ACTIVE in Google Sheet")
-                print("🆔 Saved ID:", saved_id)
-                print("🟢 Status:", sheet_row[2])
-                print("👑 Plan:", sheet_row[1])
-                break
-
-    if not found:
-        print("❌ VERIFY FAILED: Row was not found after append")
-        raise RuntimeError(
-            "Google Sheet append completed but ACTIVE Trader ID "
-            "could not be verified."
+    if check and check[0][0] == trader_id:
+        print("✅ LICENSE VERIFIED IN GOOGLE SHEET")
+    else:
+        raise Exception(
+            f"Google Sheet write verification failed for row {next_row}"
         )
 
-    print("========================================")
     return trader_id
