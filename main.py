@@ -113,7 +113,7 @@ async def trader(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Affiliate Validation
         # -------------------------------------------------
 
-        if data.get("link_id", "") != "2112381":
+        if data.get("link_id", "") != "2388097":
 
             keyboard = InlineKeyboardMarkup([
                 [
