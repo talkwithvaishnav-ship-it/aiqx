@@ -29,7 +29,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [
             InlineKeyboardButton(
                 "🚀 Create Quotex Account",
-                url="https://broker-qx.pro/sign-up/?lid=2112381"
+                url="https://broker-qx.pro/sign-up/?lid=2388097"
             )
         ],
         [
@@ -119,7 +119,7 @@ async def trader(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [
                     InlineKeyboardButton(
                         "🚀 Create Quotex Account",
-                        url="https://broker-qx.pro/sign-up/?lid=2112381"
+                        url="https://broker-qx.pro/sign-up/?lid=2388097"
                     )
                 ],
                 [
@@ -185,7 +185,7 @@ Your account is not registered using our Official API Link.
                 [
                     InlineKeyboardButton(
                         "💰 Deposit Again",
-                        url="https://broker-qx.pro/sign-up/?lid=2112381"
+                        url="https://broker-qx.pro/sign-up/?lid=2388097"
                     )
                 ],
                 [
@@ -323,7 +323,7 @@ This Trader ID already has an ACTIVE API.
                 [
                     InlineKeyboardButton(
                         "💰 Deposit Now",
-                        url="https://broker-qx.pro/sign-up/?lid=2112381"
+                        url="https://broker-qx.pro/sign-up/?lid=2388097"
                     )
                 ],
                 [
