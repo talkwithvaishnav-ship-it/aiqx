@@ -72,64 +72,71 @@ def is_active(trader_id):
 
 
 # SAVE LICENSE
+
 def save_license(trader_id, country, deposit, plan):
-
     trader_id = str(trader_id).strip()
-   plan = str(plan).strip().lower()
+    plan = str(plan).strip().lower()
 
-    print("====================================")
-    print("📝 SAVING LICENSE")
+    if not trader_id:
+        raise ValueError("Trader ID is empty")
+
+    if is_active(trader_id):
+        print("Already ACTIVE:", trader_id)
+        return trader_id
+
+    print("SAVING LICENSE")
     print("Trader ID:", trader_id)
     print("Country:", country)
     print("Deposit:", deposit)
     print("Plan:", plan)
-    print("====================================")
 
-    # Read column A
+    # Find first empty row in column A
     column_a = sheet.col_values(1)
+    next_row = None
 
-    # Header is row 1
-next_row = None
+    for row_num in range(2, len(column_a) + 2):
+        value = (
+            column_a[row_num - 1]
+            if row_num - 1 < len(column_a)
+            else ""
+        )
 
-# Find first empty row after header
-for row_num in range(2, len(column_a) + 2):
-    value = column_a[row_num - 1] if row_num - 1 < len(column_a) else ""
+        if not str(value).strip():
+            next_row = row_num
+            break
 
-    if not str(value).strip():
-        next_row = row_num
-        break
+    if next_row is None:
+        next_row = len(column_a) + 1
 
-if next_row is None:
-    next_row = len(column_a) + 1
+    print("Writing to row:", next_row)
 
-    print("📍 Writing to row:", next_row)
+    row_data = [
+        trader_id,
+        plan,
+        "Active",
+        "",
+        ""
+    ]
 
-    # Exact A:E update
     sheet.update(
-        f"A{next_row}:E{next_row}",
-        [[
-            trader_id,
-            plan,
-            "Active",
-            "",
-            ""
-        ]],
+        range_name=f"A{next_row}:E{next_row}",
+        values=[row_data],
         value_input_option="USER_ENTERED"
     )
 
-    print("✅ DATA WRITTEN TO GOOGLE SHEET")
-
-    # Read back and verify
+    # Verify saved data
     check = sheet.get(f"A{next_row}:E{next_row}")
 
-    print("🔍 SHEET READ-BACK:")
-    print(check)
+    print("SHEET READ-BACK:", check)
 
-    if check and check[0][0] == trader_id:
-        print("✅ LICENSE VERIFIED IN GOOGLE SHEET")
-    else:
-        raise Exception(
-            f"Google Sheet write verification failed for row {next_row}"
-        )
+    if (
+        not check
+        or str(check[0][0]).strip() != trader_id
+        or len(check[0]) < 3
+        or str(check[0][2]).strip().lower() != "active"
+    ):
+        raise RuntimeError("Google Sheet verification failed")
+
+    print("LICENSE VERIFIED IN GOOGLE SHEET")
 
     return trader_id
