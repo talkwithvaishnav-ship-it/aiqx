@@ -75,7 +75,7 @@ def is_active(trader_id):
 def save_license(trader_id, country, deposit, plan):
 
     trader_id = str(trader_id).strip()
-    plan = str(plan).strip()
+   plan = str(plan).strip().lower()
 
     print("====================================")
     print("📝 SAVING LICENSE")
@@ -89,6 +89,17 @@ def save_license(trader_id, country, deposit, plan):
     column_a = sheet.col_values(1)
 
     # Header is row 1
+next_row = None
+
+# Find first empty row after header
+for row_num in range(2, len(column_a) + 2):
+    value = column_a[row_num - 1] if row_num - 1 < len(column_a) else ""
+
+    if not str(value).strip():
+        next_row = row_num
+        break
+
+if next_row is None:
     next_row = len(column_a) + 1
 
     print("📍 Writing to row:", next_row)
